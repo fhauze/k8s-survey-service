@@ -1,0 +1,32 @@
+package main
+
+import (
+	"database/sql"
+	"log"
+	"net/http"
+	
+	"my-api/internal/handler"
+	"my-api/internal/repository"
+	"my-api/internal/usecase"
+)
+
+func main() {
+	// 1. Inisialisasi Database (contoh tiruan)
+	db, err := sql.Open("postgres", "user=postgres dbname=test sslmode=disable")
+	if err != nil {
+		log.Fatal(err)
+	}
+
+	// 2. Dependency Injection
+	userRepo := repository.NewUserRepository(db)
+	userUsecase := usecase.NewUserUsecase(userRepo)
+	userHandler := &handler.UserHandler{UserUsecase: userUsecase}
+
+	// 3. Routing
+	mux := http.NewServeMux()
+	mux.HandleFunc("/api/v1/register", userHandler.RegisterUser)
+
+	// 4. Start Server
+	log.Println("Server REST API berjalan di port :8080")
+	log.Fatal(http.ListenAndServe(":8080", mux))
+}

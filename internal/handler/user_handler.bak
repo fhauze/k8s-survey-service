@@ -1,0 +1,40 @@
+package handler
+
+import (
+	"encoding/json"
+	"net/http"
+	"api-survey/internal/domain"
+)
+
+type UserHandler struct {
+	UserUsecase domain.UserUsecase
+}
+
+func (h *UserHandler) RegisterUser(w http.ResponseWriter, r *http.Request) {
+	if r.Method != http.MethodPost {
+		http.Error(w, "Method not allowed", http.StatusMethodNotAllowed)
+		return
+	}
+
+	// 1. Parse JSON input
+	var input struct {
+		Email    string `json:"email"`
+		Password string `json:"password"`
+	}
+	if err := json.NewDecoder(r.Body).Decode(&input); err != nil {
+		http.Error(w, err.Error(), http.StatusBadRequest)
+		return
+	}
+
+	// 2. Panggil Usecase
+	err := h.UserUsecase.Register(r.Context(), input.Email, input.Password)
+	if err != nil {
+		http.Error(w, "Gagal registrasi", http.StatusInternalServerError)
+		return
+	}
+
+	// 3. Kirim JSON Response
+	w.Header().Set("Content-Type", "application/json")
+	w.WriteHeader(http.StatusCreated)
+	json.NewEncoder(w).Encode(map[string]string{"message": "User berhasil didaftarkan"})
+}
