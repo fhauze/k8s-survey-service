@@ -8,8 +8,8 @@ import (
 
 	"api-survey/internal/config"
 
-	"github.com/golang-jwt/jwt/v5"
 	"github.com/gin-gonic/gin"
+	"github.com/golang-jwt/jwt/v5"
 )
 
 type CustomClaims struct {

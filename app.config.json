@@ -1,0 +1,7 @@
+{
+    "appName":"Survey Service",
+    "version":"v1",
+    "server" : {
+        "port" : "8080"
+    }
+}

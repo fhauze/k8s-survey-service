@@ -151,3 +151,20 @@ func (h *SurveyHandler) GetAllSubmissionsHandler(c *gin.Context) {
 		Data:    submissions,
 	})
 }
+
+func (h *SurveyHandler) GetAllQuestion(c *gin.Context) {
+	questions, err := h.surveyUsecase.GetAllQuestion(c.Request.Context())
+	if err != nil {
+		c.JSON(http.StatusInternalServerError, BaseResponse{
+			Status:  "error",
+			Message: "Keslahan di Server",
+		})
+		return
+	}
+
+	c.JSON(http.StatusOK, BaseResponse{
+		Status:  "success",
+		Message: "Berhasil mendapatkan data",
+		Data:    questions,
+	})
+}

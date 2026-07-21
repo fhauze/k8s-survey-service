@@ -11,23 +11,27 @@ func MapRoutes(
 	userHandler *UserHandler,
 	tm *middleware.TokenManager,
 	surveyHandler *SurveyHandler,
+	questionHandler *QuestionHandler,
 ) {
 	r.Use(gin.Logger(), gin.Recovery())
 
-	v1 := r.Group("/api")
+	v1 := r.Group("/api/survey/v1")
 	{
 		// Endpoint Publik
 		v1.POST("/register", userHandler.Create)
 		v1.POST("/login", userHandler.LoginUser)
 		v1.POST("/refresh", userHandler.RefreshToken) // Endpoint untuk memperbarui token
-		v1.GET("/users", userHandler.GetAll)          // Endpoint untuk mendapatkan semua user
+		v1.GET("/users", userHandler.GetAll)
+		v1.GET("/questions", surveyHandler.GetAllQuestion) // Endpoint untuk mendapatkan semua user
+		v1.GET("/questions/tree", questionHandler.GetAllQuestion)
 
 		surveys := v1.Group("/surveys")
 		{
+			surveys.GET("/questions", surveyHandler.GetAllQuestion)
 			surveys.POST("/submit", surveyHandler.SubmitDraftHandler)
-			v1.GET("/submissions", surveyHandler.GetAllSubmissionsHandler)
-			v1.POST("/calculate/:id", surveyHandler.CalculateFinalizeHandler)
-			v1.GET("/integration/:nik", surveyHandler.GetIntegrationHandler)
+			surveys.GET("/submissions", surveyHandler.GetAllSubmissionsHandler)
+			surveys.POST("/calculate/:id", surveyHandler.CalculateFinalizeHandler)
+			surveys.GET("/integration/:nik", surveyHandler.GetIntegrationHandler)
 
 			// Anda bisa menambahkan rute integrasi Laravel di sini nanti
 			// surveys.GET("/integration", surveyHandler.GetByNIK)

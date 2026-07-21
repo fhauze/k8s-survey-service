@@ -5,6 +5,8 @@ import (
 	"context"
 	"database/sql"
 	"encoding/json"
+
+	"github.com/jmoiron/sqlx"
 )
 
 type SurveyRepository struct {
@@ -13,6 +15,44 @@ type SurveyRepository struct {
 
 func NewSurveyRepository(database *sql.DB) domain.SurveyRepository {
 	return &SurveyRepository{database: database}
+}
+
+func (r *SurveyRepository) GetAllQuestion(ctx context.Context) ([]domain.MasterQuestion, error) {
+	var questions []domain.MasterQuestion
+	query := "SELECT * FROM master_question"
+	sqlxDB := sqlx.NewDb(r.database, "postgres")
+	err := sqlxDB.SelectContext(ctx, &questions, query)
+
+	if err != nil {
+		return nil, err
+	}
+
+	/*
+		Select menggunakan HasNext
+	*/
+	// rows, err := r.database.QueryContext(ctx, query)
+	// if err != nil {
+	// 	return nil, err
+	// }
+	// defer rows.Close()
+	// var questions []domain.MasterQuestion
+
+	// for rows.Next() {
+	// 	var sub domain.MasterQuestion
+	// 	err := rows.Scan(&sub.Id, &sub.Root, &sub.Sub, &sub.Category, &sub.Code, &sub.Question)
+	// 	if err != nil {
+	// 		return nil, err
+	// 	}
+
+	// 	questions = append(questions, sub)
+	// }
+
+	// if err = rows.Err(); err != nil {
+	// 	return nil, err
+	// }
+
+	return questions, nil
+
 }
 
 func (r *SurveyRepository) CreatePetani(ctx context.Context, petani *domain.PetaniMaster) error {

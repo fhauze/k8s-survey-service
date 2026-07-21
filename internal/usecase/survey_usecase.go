@@ -2,8 +2,10 @@ package usecase
 
 import (
 	"api-survey/internal/domain"
+	"api-survey/logger"
 	"context"
 	"errors"
+	"log/slog"
 	"time"
 )
 
@@ -15,6 +17,23 @@ func NewSurveyUsecase(surveyRepo domain.SurveyRepository) domain.SurveyUsecase {
 	return &SurveyUsecase{
 		surveyRepo: surveyRepo,
 	}
+}
+
+func (su *SurveyUsecase) GetAllQuestion(ctx context.Context) ([]domain.ViewRootGroup, error) {
+	questions, err := su.surveyRepo.GetAllQuestion(ctx)
+	if err != nil || len(questions) == 0 {
+		// file, _ := os.OpenFile("Logger.log", os.O_CREATE|os.O_APPEND, 0666)
+		// defer file.Close()
+		// fileLogger := log.New(file, "CUSTOM: ", log.Ldate|log.Ltime|log.Lshortfile)
+		// fileLogger.Println("Log dari survey usecase => ", err)
+		slog.ErrorContext(ctx, "Gagal mengambil kuesioner dari database",
+			"error", err.Error(),
+			"layer", "usecase",
+		)
+		logger.DD(err, questions)
+		return TreeView(domain.GetDefaultQuestions()), nil
+	}
+	return TreeView(questions), nil
 }
 
 func (su *SurveyUsecase) SubmitSurveyDraft(ctx context.Context, nik string, nama string, periode string, enumerator string, d2, d4, d6 map[string]interface{}) (*domain.SurveySubmission, error) {
@@ -163,4 +182,57 @@ func (su *SurveyUsecase) GetSubmissionsAll(ctx context.Context) ([]*domain.Surve
 		return nil, err
 	}
 	return submissions, nil
+}
+
+func TreeView(questions []domain.MasterQuestion) []domain.ViewRootGroup {
+	rootMap := make(map[string]*domain.ViewRootGroup)
+	subMap := make(map[string]*domain.ViewSubGroup)
+	catMap := make(map[string]*domain.ViewCategory)
+
+	for _, q := range questions {
+		// 1. Handle Root Level
+		if _, exists := rootMap[q.Root]; !exists {
+			rootMap[q.Root] = &domain.ViewRootGroup{RootName: q.Root, Subs: []domain.ViewSubGroup{}}
+		}
+
+		// 2. Handle Sub Level
+		subKey := q.Root + "|" + q.Sub
+		if _, exists := subMap[subKey]; !exists {
+			subMap[subKey] = &domain.ViewSubGroup{SubName: q.Sub, Categories: []domain.ViewCategory{}}
+			// Hubungkan Sub ke Root parent-nya
+			rootMap[q.Root].Subs = append(rootMap[q.Root].Subs, *subMap[subKey])
+		}
+
+		// 3. Handle Category Level
+		catKey := subKey + "|" + q.Category
+		if _, exists := catMap[catKey]; !exists {
+			catMap[catKey] = &domain.ViewCategory{CategoryName: q.Category, Questions: []domain.ViewQuestion{}}
+			// Cari index sub yang tepat di dalam root untuk memasukkan kategori ini
+			for i := range rootMap[q.Root].Subs {
+				if rootMap[q.Root].Subs[i].SubName == q.Sub {
+					rootMap[q.Root].Subs[i].Categories = append(rootMap[q.Root].Subs[i].Categories, *catMap[catKey])
+				}
+			}
+		}
+
+		// 4. Masukkan Question ke Category yang tepat
+		viewQ := domain.ViewQuestion{Code: q.Code, Question: q.Question}
+		for i := range rootMap[q.Root].Subs {
+			if rootMap[q.Root].Subs[i].SubName == q.Sub {
+				for j := range rootMap[q.Root].Subs[i].Categories {
+					if rootMap[q.Root].Subs[i].Categories[j].CategoryName == q.Category {
+						rootMap[q.Root].Subs[i].Categories[j].Questions = append(rootMap[q.Root].Subs[i].Categories[j].Questions, viewQ)
+					}
+				}
+			}
+		}
+	}
+
+	// Pindahkan dari map ke slice hasil akhir
+	var result []domain.ViewRootGroup
+	for _, root := range rootMap {
+		result = append(result, *root)
+	}
+
+	return result
 }
