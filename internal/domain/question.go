@@ -38,7 +38,8 @@ type MasterSurveyInterface interface {
 }
 
 type IQuestionUsecase interface {
-	GelAll(ctx context.Context) ([]MasterQuestion, error)
+	// GelAll(ctx context.Context) ([]MasterQuestion, error)
+	GelAllQuestion(ctx context.Context) ([]*MasterQuestion, error)
 	GetQuestionById(ctx context.Context, id int) (MasterQuestion, error)
 
 	CreateQuestion(ctx context.Context, question *MasterQuestion) error
@@ -47,6 +48,7 @@ type IQuestionUsecase interface {
 
 type IQuestionRepository interface {
 	GetAllQuestion(ctx context.Context) ([]*MasterQuestion, error)
+	GetAllQuestionRaw(ctx context.Context) ([]MasterQuestion, error)
 	// GetQuestionById(ctx context.Context, id int) (MasterQuestion, error)
 	// CreateQuestion(ctx context.Context, question MasterQuestion) (MasterQuestion, error)
 	// GetQuestionByRootName(ctx context.Context, rootname string) (MasterQuestion, error)
@@ -56,6 +58,33 @@ type IQuestionRepository interface {
 }
 
 func GetDefaultQuestions() []MasterQuestion {
+	return []MasterQuestion{
+		{
+			Root:     "Survey Ekonomi",
+			Sub:      "survey pertanian",
+			Category: "pertanian Bahan Pokok",
+			Code:     "01",
+			Question: "Berapa total produksi beras bulan ini?",
+		},
+		{
+			Root:     "Survey Ekonomi",
+			Sub:      "survey pertanian",
+			Category: "pertanian Bahan Pokok",
+			Code:     "02",
+			Question: "Apakah ada kendala distribusi pupuk?",
+		},
+
+		// Contoh 2: Kelompok Tani - Bahan Pendukung
+		{
+			Root:     "Survey Ekonomi",
+			Sub:      "survey pertanian",
+			Category: "pertanian Bahan Pendukung",
+			Code:     "01",
+			Question: "Berapa biaya operasional untuk pestisida?",
+		},
+	}
+}
+func GetDefaultQuestionRaw() []MasterQuestion {
 	return []MasterQuestion{
 		{
 			Root:     "Survey Ekonomi",

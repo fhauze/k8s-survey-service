@@ -8,6 +8,7 @@ import (
 	"api-survey/internal/config" // 1. Buka komentar import config ini
 	"api-survey/internal/handler"
 	"api-survey/internal/handler/middleware"
+	"api-survey/internal/handler/web"
 	"api-survey/internal/repository"
 	"api-survey/internal/usecase"
 
@@ -60,12 +61,16 @@ func main() {
 	surveyHandler := handler.NewSurveyHandler(surveyUsecase)
 	questionHandler := handler.NewQuestionHandler(surveyUsecase)
 
+	questionRepo := repository.NewQuestionRepository(db)
+	questionUsecase := usecase.NewQuestionUsecase(questionRepo)
+	homeHandler := web.NewHomeHandler(questionUsecase)
+
 	// 6. Inisialisasi Gin Engine & Middleware CORS
 	r := gin.New()
 	r.Use(cors.Default())
 
 	// 7. Daftarkan Rute API
-	handler.MapRoutes(r, userHandler, tokenManager, surveyHandler, questionHandler)
+	handler.MapRoutes(r, userHandler, tokenManager, surveyHandler, questionHandler, homeHandler)
 	log.Printf("appName: %s", viper.GetString("appName"))
 	// 8. Jalankan HTTP Server Gin
 	log.Println("REST API menggunakan Gin berjalan di port :8080...")

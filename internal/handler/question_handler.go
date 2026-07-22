@@ -42,3 +42,19 @@ func (h *QuestionHandler) GetAllQuestion(ginctx *gin.Context) {
 	})
 
 }
+
+func (h *QuestionHandler) getRawQuestion(ginctx *gin.Context) {
+	ctx, cancel := context.WithTimeout(ginctx.Request.Context(), 5*time.Second)
+	defer cancel()
+
+	questions, err := h.usecase.GetAllQuestion(ctx)
+	if err != nil {
+		return
+	}
+
+	ginctx.JSON(http.StatusOK, gin.H{
+		"status":  "success",
+		"message": "Berhasil mendapatkan data..!",
+		"data":    questions,
+	})
+}

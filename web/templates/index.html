@@ -1,0 +1,80 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Data Survey</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-50 font-sans text-gray-800 antialiased min-h-screen p-6 md:p-12">
+
+    <div class="max-w-4xl mx-auto">
+        <!-- Header Aplikasi -->
+        <header class="mb-8 border-b border-gray-200 pb-4">
+            <h1 class="text-3xl font-extrabold text-blue-700 tracking-tight">Daftar Pertanyaan Survey</h1>
+            <p class="text-sm text-gray-500 mt-1">Status: <span class="bg-green-100 text-green-800 text-xs font-semibold px-2 py-0.5 rounded-full">{{ .status }}</span> | {{ .message }}</p>
+        </header>
+
+        <!-- Loop Layer 1: Data (Root) -->
+        {{ range .data }}
+        <div class="bg-white rounded-xl shadow-md border border-gray-100 p-6 mb-6">
+            <div class="flex items-center space-x-3 mb-4">
+                <div class="p-2 bg-blue-50 text-blue-600 rounded-lg font-bold text-sm">ROOT</div>
+                <!-- Fleksibel: Membaca .RootName (struct) atau .root_name (map/json) -->
+                <h2 class="text-xl font-bold text-gray-900">{{ or .RootName .root_name .rootname}}</h2>
+            </div>
+
+            <!-- Loop Layer 2: List Sub -->
+            <!-- Logika 'or' memastikan list_sub versi huruf kecil map ikut terbaca jika versi struct kosong -->
+            {{ $listSub := .Subs}}
+            {{ range $sub := $listSub }} 
+            <div class="ml-4 pl-4 border-l-2 border-blue-200 mb-4 last:mb-0">
+                <div class="flex items-center space-x-2 mb-3">
+                    <span class="text-xs font-medium uppercase tracking-wider text-gray-400">Sub-Group:</span>
+                    <h3 class="text-lg font-semibold text-gray-800">{{ or $sub.SubName $sub.sub_name }}</h3>
+                </div>
+
+                <!-- Loop Layer 3: List Kategori -->
+                {{ $listCat := .Categories }}
+                {{ range $cat := $listCat }}
+                <div class="bg-gray-50 rounded-lg p-4 mb-3 last:mb-0 border border-gray-200/60">
+                    <h4 class="text-sm font-bold text-blue-800 uppercase tracking-wide mb-3">📂 Kategori: {{ or $cat.CategoryName $cat.category_name }}</h4>
+
+                    <!-- Loop Layer 4: List Pertanyaan -->
+                    <div class="space-y-3 pl-2">
+                        {{ $listQuest := .Questions }}
+                        {{ range $quest := $listQuest }}
+                        <div class="bg-white p-3.5 rounded-md border border-gray-200 shadow-sm flex items-start space-x-3 hover:border-blue-300 transition-colors">
+                            <span class="inline-block bg-amber-100 text-amber-800 text-xs font-mono font-bold px-2.5 py-1 rounded">
+                                {{ or $quest.Code $quest.code }}
+                            </span>
+                            <div class="flex-1">
+                                <p class="text-gray-700 font-medium text-sm sm:text-base leading-relaxed">
+                                    {{ or $quest.Question $quest.question }}
+                                </p>
+                            </div>
+                        </div>
+                        {{ else }}
+                        <p class="text-xs text-gray-400 italic">Belum ada pertanyaan di kategori ini.</p>
+                        {{ end }}
+                    </div>
+                </div>
+                {{ else }}
+                <p class="text-xs text-gray-400 italic">Belum ada kategori tersedia.</p>
+                {{ end }}
+            </div>
+            {{ else }}
+            <div class="p-4 bg-amber-50 rounded-lg border border-amber-200 text-amber-800 text-sm">
+                ⚠️ <strong>Sistem Mendeteksi:</strong> Cabang data sub-grup kosong. Pastikan tipe data <code>usecase.TreeView</code> mengembalikan penulisan kunci <code>ListSub</code> atau <code>list_sub</code> secara tepat.
+            </div>
+            {{ end }}
+        </div>
+        {{ else }}
+        <div class="text-center py-12 bg-white rounded-xl shadow border border-gray-100">
+            <p class="text-gray-500">Tidak ada data survey yang ditemukan.</p>
+        </div>
+        {{ end }}
+    </div>
+
+</body>
+</html>

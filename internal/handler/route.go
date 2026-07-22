@@ -2,6 +2,7 @@ package handler
 
 import (
 	"api-survey/internal/handler/middleware"
+	"api-survey/internal/handler/web"
 
 	"github.com/gin-gonic/gin"
 )
@@ -12,8 +13,16 @@ func MapRoutes(
 	tm *middleware.TokenManager,
 	surveyHandler *SurveyHandler,
 	questionHandler *QuestionHandler,
+	homeHandler *web.HomeHandler, // Web HAndler
 ) {
 	r.Use(gin.Logger(), gin.Recovery())
+
+	r.LoadHTMLGlob("web/templates/*")
+
+	webRoutes := r.Group("/")
+	{
+		webRoutes.GET("/", homeHandler.Index)
+	}
 
 	v1 := r.Group("/api/survey/v1")
 	{
@@ -23,6 +32,7 @@ func MapRoutes(
 		v1.POST("/refresh", userHandler.RefreshToken) // Endpoint untuk memperbarui token
 		v1.GET("/users", userHandler.GetAll)
 		v1.GET("/questions", surveyHandler.GetAllQuestion) // Endpoint untuk mendapatkan semua user
+		v1.GET("questions/raw", questionHandler.getRawQuestion)
 		v1.GET("/questions/tree", questionHandler.GetAllQuestion)
 
 		surveys := v1.Group("/surveys")
