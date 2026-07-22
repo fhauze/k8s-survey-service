@@ -18,50 +18,91 @@
 
         {{ range $rootIdx, $root := .data }}
         {{ $rootId := printf "root-%d" $rootIdx }}
+        {{ $rootName := or .RootName .root_name .rootname }}
+        {{ $rootRealId := .RootName }}
         
         <div class="bg-white rounded-xl shadow-md border border-gray-100 p-6 mb-6">
-            <div class="flex items-center justify-between cursor-pointer select-none mb-4" 
-                 onclick="toggleCollapse('content-{{ $rootId }}', 'icon-{{ $rootId }}')">
-                <div class="flex items-center space-x-3">
+            <div class="flex items-center justify-between cursor-pointer select-none mb-4">
+                <div class="flex items-center space-x-3 cursor-pointer flex-1" onclick="toggleCollapse('content-{{ $rootId }}', 'icon-{{ $rootId }}')">
                     <div class="p-2 bg-blue-50 text-blue-600 rounded-lg font-bold text-sm">ROOT</div>
-                    <h2 class="text-xl font-bold text-gray-900">{{ or .RootName .root_name .rootname }}</h2>
+                    <h2 class="text-xl font-bold text-gray-900">{{ $rootName }}</h2>
+                    <span id="icon-{{ $rootId }}" class="transform transition-transform duration-200 text-gray-500 font-bold text-xs ml-2">
+                        ▼
+                    </span>
                 </div>
-                <span id="icon-{{ $rootId }}" class="transform transition-transform duration-200 text-gray-500 font-bold">
-                    ▼
-                </span>
+
+                <div class="flex items-center space-x-2">
+                    <button onclick="openSubModal('add', '{{ $rootRealId }}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs px-2.5 py-1.5 rounded-lg font-medium transition-colors">
+                        + Sub-Group
+                    </button>
+                    <button onclick="openRootModal('edit', '{{ $rootRealId }}', '{{ $rootName }}')" class="text-gray-400 hover:text-blue-600 p-1 text-sm" title="Edit Root">
+                        ✏️
+                    </button>
+                    <button onclick="deleteItem('root', '{{ $rootRealId }}')" class="text-gray-400 hover:text-red-600 p-1 text-sm" title="Hapus Root">
+                        🗑️
+                    </button>
+                </div>
             </div>
 
             <div id="content-{{ $rootId }}" class="space-y-4">
                 {{ $listSub := .Subs }}
                 {{ range $subIdx, $sub := $listSub }} 
                 {{ $subId := printf "%s-sub-%d" $rootId $subIdx }}
+                {{ $subName := or $sub.SubName $sub.sub_name }}
+                {{ $subRealId := .SubName }}
 
                 <div class="ml-4 pl-4 border-l-2 border-blue-200 mb-4 last:mb-0">
-                    <div class="flex items-center justify-between cursor-pointer select-none mb-3" 
-                         onclick="toggleCollapse('content-{{ $subId }}', 'icon-{{ $subId }}')">
-                        <div class="flex items-center space-x-2">
+                    <div class="flex items-center justify-between select-none mb-3">
+                        <div class="flex items-center space-x-2 cursor-pointer flex-1" onclick="toggleCollapse('content-{{ $subId }}', 'icon-{{ $subId }}')">
                             <span class="text-xs font-medium uppercase tracking-wider text-gray-400">Sub-Group:</span>
-                            <h3 class="text-lg font-semibold text-gray-800">{{ or $sub.SubName $sub.sub_name }}</h3>
+                            <h3 class="text-lg font-semibold text-gray-800">{{ $subName }}</h3>
+                            <span id="icon-{{ $subId }}" class="transform transition-transform duration-200 text-gray-400 text-xs ml-1">
+                                ▼
+                            </span>
                         </div>
-                        <span id="icon-{{ $subId }}" class="transform transition-transform duration-200 text-gray-400 text-sm">
-                            ▼
-                        </span>
+
+                        <div class="flex items-center space-x-2">
+                            <button onclick="openCategoryModal('add', '{{ $subRealId }}')" class="bg-blue-50 hover:bg-blue-100 text-blue-700 text-xs px-2.5 py-1 rounded font-medium transition-colors">
+                                + Kategori
+                            </button>
+                            <button onclick="openSubModal('edit', '{{ $rootRealId }}', '{{ $subRealId }}', '{{ $subName }}')" class="text-gray-400 hover:text-blue-600 p-1 text-xs" title="Edit Sub-Group">
+                                ✏️
+                            </button>
+                            <button onclick="deleteItem('sub', '{{ $subRealId }}')" class="text-gray-400 hover:text-red-600 p-1 text-xs" title="Hapus Sub-Group">
+                                🗑️
+                            </button>
+                        </div>
                     </div>
 
                     <div id="content-{{ $subId }}" class="space-y-3">
                         {{ $listCat := .Categories }}
                         {{ range $catIdx, $cat := $listCat }}
                         {{ $catId := printf "%s-cat-%d" $subId $catIdx }}
+                        {{ $catName := or $cat.CategoryName $cat.category_name }}
+                        {{ $catRealId := or $cat.CategoryName $cat.category_name }}
 
                         <div class="bg-gray-50 rounded-lg p-4 mb-3 last:mb-0 border border-gray-200/60">
-                            <div class="flex items-center justify-between cursor-pointer select-none mb-3" 
-                                 onclick="toggleCollapse('content-{{ $catId }}', 'icon-{{ $catId }}')">
-                                <h4 class="text-sm font-bold text-blue-800 uppercase tracking-wide">
-                                    📂 Kategori: {{ or $cat.CategoryName $cat.category_name }}
-                                </h4>
-                                <span id="icon-{{ $catId }}" class="transform transition-transform duration-200 text-blue-800 text-xs">
-                                    ▼
-                                </span>
+                            <div class="flex items-center justify-between select-none mb-3">
+                                <div class="flex items-center space-x-2 cursor-pointer flex-1" onclick="toggleCollapse('content-{{ $catId }}', 'icon-{{ $catId }}')">
+                                    <h4 class="text-sm font-bold text-blue-800 uppercase tracking-wide">
+                                        📂 Kategori: {{ $catName }}
+                                    </h4>
+                                    <span id="icon-{{ $catId }}" class="transform transition-transform duration-200 text-blue-800 text-xs">
+                                        ▼
+                                    </span>
+                                </div>
+
+                                <div class="flex items-center space-x-2">
+                                    <button onclick="openQuestionModal('add', '{{ $catRealId }}')" class="bg-blue-600 hover:bg-blue-700 text-white text-xs px-2.5 py-1 rounded font-medium transition-colors">
+                                        + Pertanyaan
+                                    </button>
+                                    <button onclick="openCategoryModal('edit', '{{ $subRealId }}', '{{ $catRealId }}', '{{ $catName }}')" class="text-gray-400 hover:text-blue-600 text-xs p-1" title="Edit Kategori">
+                                        ✏️
+                                    </button>
+                                    <button onclick="deleteItem('category', '{{ $catRealId }}')" class="text-gray-400 hover:text-red-600 text-xs p-1" title="Hapus Kategori">
+                                        🗑️
+                                    </button>
+                                </div>
                             </div>
 
                             <div id="content-{{ $catId }}" class="space-y-3 pl-2">
@@ -101,6 +142,84 @@
         {{ end }}
     </div>
 
+    <div id="rootModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <h3 id="rootModalTitle" class="text-lg font-bold text-gray-900 mb-4">Tambah Root</h3>
+            <form id="rootForm" action="/root/save" method="POST">
+                <input type="hidden" id="rootModalId" name="root_id">
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-gray-600 uppercase mb-2">Nama Root</label>
+                    <input type="text" id="rootModalName" name="root_name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('rootModal')" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-lg">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="subModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <h3 id="subModalTitle" class="text-lg font-bold text-gray-900 mb-4">Tambah Sub-Group</h3>
+            <form id="subForm" action="/sub/save" method="POST">
+                <input type="hidden" id="subParentRootId" name="root_id">
+                <input type="hidden" id="subModalId" name="sub_id">
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-gray-600 uppercase mb-2">Nama Sub-Group</label>
+                    <input type="text" id="subModalName" name="sub_name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('subModal')" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-lg">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="categoryModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-md w-full p-6">
+            <h3 id="catModalTitle" class="text-lg font-bold text-gray-900 mb-4">Tambah Kategori</h3>
+            <form id="categoryForm" action="/category/save" method="POST">
+                <input type="hidden" id="catParentSubId" name="sub_id">
+                <input type="hidden" id="catModalId" name="category_id">
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-gray-600 uppercase mb-2">Nama Kategori</label>
+                    <input type="text" id="catModalName" name="category_name" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm">
+                </div>
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('categoryModal')" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-lg">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <div id="questionModal" class="fixed inset-0 bg-black/50 backdrop-blur-sm hidden flex items-center justify-center z-50 p-4">
+        <div class="bg-white rounded-xl shadow-xl max-w-lg w-full p-6">
+            <h3 id="questModalTitle" class="text-lg font-bold text-gray-900 mb-4">Tambah Pertanyaan</h3>
+            <form id="questionForm" action="/question/save" method="POST">
+                <input type="hidden" id="questCatId" name="category_id">
+                <input type="hidden" id="questId" name="question_id">
+
+                <div class="mb-4">
+                    <label class="block text-xs font-semibold text-gray-600 uppercase mb-2">Kode Pertanyaan</label>
+                    <input type="text" id="questCode" name="code" placeholder="Contoh: P1" required class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm font-mono">
+                </div>
+
+                <div class="mb-5">
+                    <label class="block text-xs font-semibold text-gray-600 uppercase mb-2">Teks Pertanyaan</label>
+                    <textarea id="questText" name="question" rows="3" required placeholder="Tulis pertanyaan..." class="w-full px-3 py-2 border border-gray-300 rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 text-sm"></textarea>
+                </div>
+
+                <div class="flex justify-end space-x-2">
+                    <button type="button" onclick="closeModal('questionModal')" class="px-4 py-2 bg-gray-100 hover:bg-gray-200 text-gray-700 text-xs font-bold rounded-lg">Batal</button>
+                    <button type="submit" class="px-4 py-2 bg-blue-600 hover:bg-blue-700 text-white text-xs font-bold rounded-lg">Simpan</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
     <style>
         /* Utility class untuk menyembunyikan konten */
         .hidden-collapse {
@@ -122,6 +241,64 @@
             }
             if (icon) {
                 icon.classList.toggle("rotate-icon");
+            }
+        }
+    </script>
+    <script>
+        // Toggle Collapse/Expand
+        function toggleCollapse(contentId, iconId) {
+            const content = document.getElementById(contentId);
+            const icon = document.getElementById(iconId);
+
+            if (content) content.classList.toggle("hidden-collapse");
+            if (icon) icon.classList.toggle("rotate-icon");
+        }
+
+        function closeModal(modalId) {
+            document.getElementById(modalId).classList.add('hidden');
+        }
+
+        // --- ROOT MODAL ---
+        function openRootModal(mode, id = '', name = '') {
+            document.getElementById('rootModalId').value = id;
+            document.getElementById('rootModalName').value = name;
+            document.getElementById('rootModalTitle').innerText = mode === 'edit' ? 'Edit Root' : 'Tambah Root Baru';
+            document.getElementById('rootModal').classList.remove('hidden');
+        }
+
+        // --- SUB-GROUP MODAL ---
+        function openSubModal(mode, rootId, subId = '', name = '') {
+            document.getElementById('subParentRootId').value = rootId;
+            document.getElementById('subModalId').value = subId;
+            document.getElementById('subModalName').value = name;
+            document.getElementById('subModalTitle').innerText = mode === 'edit' ? 'Edit Sub-Group' : 'Tambah Sub-Group Baru';
+            document.getElementById('subModal').classList.remove('hidden');
+        }
+
+        // --- CATEGORY MODAL ---
+        function openCategoryModal(mode, subId, catId = '', name = '') {
+            document.getElementById('catParentSubId').value = subId;
+            document.getElementById('catModalId').value = catId;
+            document.getElementById('catModalName').value = name;
+            document.getElementById('catModalTitle').innerText = mode === 'edit' ? 'Edit Kategori' : 'Tambah Kategori Baru';
+            document.getElementById('categoryModal').classList.remove('hidden');
+        }
+
+        // --- QUESTION MODAL ---
+        function openQuestionModal(mode, catId, qId = '', code = '', text = '') {
+            document.getElementById('questCatId').value = catId;
+            document.getElementById('questId').value = qId;
+            document.getElementById('questCode').value = code;
+            document.getElementById('questText').value = text;
+            document.getElementById('questModalTitle').innerText = mode === 'edit' ? 'Edit Pertanyaan' : 'Tambah Pertanyaan';
+            document.getElementById('questionModal').classList.remove('hidden');
+        }
+
+        // --- DELETE ALL LEVELS ---
+        function deleteItem(type, id) {
+            if (confirm(`Apakah Anda yakin ingin menghapus data ${type} ini?`)) {
+                console.log(`Menghapus ${type} ID: ${id}`);
+                // Contoh: window.location.href = `/${type}/delete?id=${id}`;
             }
         }
     </script>

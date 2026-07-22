@@ -2,7 +2,6 @@ package web
 
 import (
 	"api-survey/internal/usecase"
-	"encoding/json"
 	"fmt"
 	"net/http"
 
@@ -30,11 +29,11 @@ func (h *HomeHandler) Index(ctx *gin.Context) {
 	fmt.Printf("%+v\n", questionTree[0])
 	fmt.Println("Jumlah Subs:", len(questionTree[0].Subs))
 
-	debugJSON, err := json.MarshalIndent(questionTree, "", "    ")
-	if err == nil {
-		// Cetak hasilnya ke terminal menggunakan log standar atau fmt
-		fmt.Printf("\n--- ISI DATA QUESTION TREE ---\n%s\n-----------------------------\n\n", string(debugJSON))
-	}
+	// debugJSON, err := json.MarshalIndent(questionTree, "", "    ")
+	// if err == nil {
+	// 	// Cetak hasilnya ke terminal menggunakan log standar atau fmt
+	// 	fmt.Printf("\n--- ISI DATA QUESTION TREE ---\n%s\n-----------------------------\n\n", string(debugJSON))
+	// }
 
 	ctx.HTML(http.StatusOK, "index.html", gin.H{
 		"status":  "success",
